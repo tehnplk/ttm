@@ -39,6 +39,15 @@ yarn-error.log*
 
 # typescript
 next-env.d.ts
+*.tsbuildinfo
+
+# local notes
+tickets/
+
+# prod host: old build backups and runtime uploads
+/.next.*/
+public/images/staff-*
+public/images/broadcasts/
 # database
 *.sql
 phbookingmedth_dump_*.sql
