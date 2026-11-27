@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { TimeSlot } from '../types';
 import { Loader2 } from 'lucide-react';
 import { overtimeRound } from '@/lib/overtime';
+import { isSlotPast } from '@/lib/thai-time';
 
 interface TimeSelectionProps {
   selectedDate: Date;
@@ -140,6 +141,9 @@ export const TimeSelection: React.FC<TimeSelectionProps> = ({
     return () => { cancelled = true; };
   }, [branchId, selectedDate]);
 
+  const selectedDateStr = selectedDate
+    ? `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`
+    : '';
   const weekday = selectedDate ? selectedDate.getDay() : -1;
   const isWeekend = weekday === 0 || weekday === 6;
   const isOvertime = (slot: TimeSlot) => overtimeRound(openingHours, slot.time.split(' - ')[0]) !== null;
@@ -185,7 +189,8 @@ export const TimeSelection: React.FC<TimeSelectionProps> = ({
           const availableCount = availableCountByTime[slot.time] ?? availableCountByTime[normalizeKey(slot.time)];
           const showCount = typeof availableCount === 'number';
           const noStaffAvailable = showCount && availableCount === 0;
-          const isDisabled = !slot.available || noStaffAvailable;
+          const isPast = isSlotPast(selectedDateStr, slot.time.split(' - ')[0]);
+          const isDisabled = !slot.available || noStaffAvailable || isPast;
           return (
             <button
               key={slot.id}

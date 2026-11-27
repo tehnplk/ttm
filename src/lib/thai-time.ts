@@ -31,3 +31,8 @@ const BANGKOK_DATETIME = new Intl.DateTimeFormat("sv-SE", {
 export function thaiDateTime(date: Date = new Date()): string {
   return BANGKOK_DATETIME.format(date).replace("T", " ");
 }
+
+/** True when the slot ("YYYY-MM-DD", "HH:MM") is on a past day, or today with its start at or before now, Thai time. */
+export function isSlotPast(dateStr: string, startTime: string, now: Date = new Date()): boolean {
+  return `${dateStr} ${startTime}` <= thaiDateTime(now).slice(0, 16);
+}
