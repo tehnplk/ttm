@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { SHOP_CONFIG } from '../constants';
 import { toISODateString, formatThaiDateShort } from '../utils';
 import { XCircle } from 'lucide-react';
+import { isSlotPast } from '@/lib/thai-time';
 
 interface DateSelectionProps {
   selectedDate: Date | null;
@@ -49,9 +50,10 @@ export const DateSelection: React.FC<DateSelectionProps> = ({
             );
             const data = await res.json();
             if (!res.ok) return { dateStr, full: false };
-            const slots: Array<{ availableCount?: number }> = Array.isArray(data.slots) ? data.slots : [];
-            const full = slots.length > 0 && slots.every((s) => (s.availableCount ?? 0) === 0);
-            const available = slots.filter((s) => (s.availableCount ?? 0) > 0).length;
+            const slots: Array<{ time: string; availableCount?: number }> = Array.isArray(data.slots) ? data.slots : [];
+            const open = slots.filter((s) => !isSlotPast(dateStr, s.time.split(' - ')[0]));
+            const full = slots.length > 0 && open.every((s) => (s.availableCount ?? 0) === 0);
+            const available = open.filter((s) => (s.availableCount ?? 0) > 0).length;
             return { dateStr, full, available };
           } catch {
             return { dateStr, full: false, available: 0 };
