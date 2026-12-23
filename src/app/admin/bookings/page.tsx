@@ -102,6 +102,7 @@ export default function AdminBookingsPage() {
   });
   const [formTimeSlots, setFormTimeSlots] = useState<Array<{ id: string; time: string }>>([]);
   const [formTimeSlotsLoading, setFormTimeSlotsLoading] = useState(false);
+  const [formTimeSlotsError, setFormTimeSlotsError] = useState<string | null>(null);
 
   async function loadBookings(silent = false) {
     try {
@@ -489,9 +490,12 @@ export default function AdminBookingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.branchId, form.staffId, allStaff.length]);
 
-  // Load time slots from opening hours when branch is selected in form
+  // Load time slots from opening hours each time the form opens or its branch changes
   useEffect(() => {
+    if (!showModal) return;
+
     async function loadFormTimeSlots() {
+      setFormTimeSlotsError(null);
       if (!form.branchId) {
         setFormTimeSlots([]);
         // Don't reset time if we're editing (have form.id)
@@ -536,6 +540,13 @@ export default function AdminBookingsPage() {
           }
         } else {
           setFormTimeSlots([]);
+          if (!res.ok) {
+            setFormTimeSlotsError(
+              res.status === 401
+                ? "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่"
+                : "โหลดเวลาไม่สำเร็จ กรุณาปิดแล้วเปิดฟอร์มใหม่",
+            );
+          }
           // Don't reset time if we're editing
           if (!form.id) {
             setForm((prev) => ({ ...prev, time: "" }));
@@ -544,6 +555,7 @@ export default function AdminBookingsPage() {
       } catch (err) {
         console.error("Failed to load time slots for form", err);
         setFormTimeSlots([]);
+        setFormTimeSlotsError("โหลดเวลาไม่สำเร็จ กรุณาปิดแล้วเปิดฟอร์มใหม่");
       } finally {
         setFormTimeSlotsLoading(false);
       }
@@ -551,7 +563,7 @@ export default function AdminBookingsPage() {
 
     void loadFormTimeSlots();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form.branchId]);
+  }, [form.branchId, showModal]);
 
 
   // Filter bookings based on search query and branch filter
@@ -2179,7 +2191,7 @@ export default function AdminBookingsPage() {
                     </select>
                   ) : form.branchId ? (
                     <div className="w-full rounded-lg border border-amber-300 px-3 py-2 text-sm text-amber-700 bg-amber-50">
-                      สาขานี้ยังไม่ได้ตั้งค่าเวลาเปิด-ปิด
+                      {formTimeSlotsError ?? "สาขานี้ยังไม่ได้ตั้งค่าเวลาเปิด-ปิด"}
                     </div>
                   ) : (
                     <div className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-500 bg-stone-50">
