@@ -32,7 +32,14 @@ export function thaiDateTime(date: Date = new Date()): string {
   return BANGKOK_DATETIME.format(date).replace("T", " ");
 }
 
-/** True when the slot ("YYYY-MM-DD", "HH:MM") is on a past day, or today with its start at or before now, Thai time. */
+/** Customers can still book a round this many minutes after it starts (late arrivals, walk-ins). */
+const BOOKING_GRACE_MINUTES = 60;
+
+/**
+ * True when the slot ("YYYY-MM-DD", "HH:MM", Thai time) is closed for booking:
+ * more than BOOKING_GRACE_MINUTES after its start. An 08:30 slot is open through 09:30.
+ */
 export function isSlotPast(dateStr: string, startTime: string, now: Date = new Date()): boolean {
-  return `${dateStr} ${startTime}` <= thaiDateTime(now).slice(0, 16);
+  const cutoff = new Date(now.getTime() - BOOKING_GRACE_MINUTES * 60_000);
+  return `${dateStr} ${startTime}` < thaiDateTime(cutoff).slice(0, 16);
 }
